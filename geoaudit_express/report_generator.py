@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Génération du rapport HTML d'audit (hors ligne, CSS embarqué).
 
 Module pur : aucune dépendance à QGIS ni au réseau. Prend en entrée le
@@ -12,7 +11,7 @@ auto-porté (CSS en ligne uniquement) et peut être transmis tel quel.
 from __future__ import annotations
 
 from html import escape
-from typing import Any, Dict, List
+from typing import Any
 
 from .audit_engine import quality_grade
 
@@ -34,7 +33,7 @@ def _e(value: Any) -> str:
     return escape("" if value is None else str(value))
 
 
-def _extent_html(extent: Dict[str, Any]) -> str:
+def _extent_html(extent: dict[str, Any]) -> str:
     if not extent:
         return "<p class='muted'>Emprise non disponible.</p>"
     return (
@@ -48,7 +47,7 @@ def _extent_html(extent: Dict[str, Any]) -> str:
     )
 
 
-def _fields_rows(fields: List[Dict[str, Any]]) -> str:
+def _fields_rows(fields: list[dict[str, Any]]) -> str:
     if not fields:
         return "<tr><td colspan='5' class='muted'>Aucun champ.</td></tr>"
     rows = []
@@ -69,7 +68,7 @@ def _fields_rows(fields: List[Dict[str, Any]]) -> str:
     return "\n".join(rows)
 
 
-def _breakdown_rows(breakdown: List[Dict[str, Any]]) -> str:
+def _breakdown_rows(breakdown: list[dict[str, Any]]) -> str:
     rows = []
     for item in breakdown:
         label = _CATEGORY_LABELS.get(item["category"], item["category"])
@@ -86,14 +85,14 @@ def _breakdown_rows(breakdown: List[Dict[str, Any]]) -> str:
     return "\n".join(rows)
 
 
-def _warnings_html(warnings: List[str]) -> str:
+def _warnings_html(warnings: list[str]) -> str:
     if not warnings:
         return "<p class='good'>&#10003; Aucun avertissement détecté.</p>"
     items = "\n".join(f"<li>{_e(w)}</li>" for w in warnings)
     return f"<ul class='warnings'>{items}</ul>"
 
 
-def _stat_cards(audit: Dict[str, Any]) -> str:
+def _stat_cards(audit: dict[str, Any]) -> str:
     """Résumé exécutif sous forme de cartes chiffrées."""
     layer = audit.get("layer", {})
     geometry = audit.get("geometry", {})
@@ -120,7 +119,7 @@ def _stat_cards(audit: Dict[str, Any]) -> str:
     return "<div class='cards'>" + "".join(html) + "</div>"
 
 
-def generate_html(audit: Dict[str, Any], version: str = "") -> str:
+def generate_html(audit: dict[str, Any], version: str = "") -> str:
     """Retourne le rapport HTML complet et autonome."""
     layer = audit.get("layer", {})
     geometry = audit.get("geometry", {})

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """GeoAudit Express - point d'entrée du plugin QGIS."""
 
 

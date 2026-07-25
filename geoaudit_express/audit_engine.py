@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Moteur d'audit qualité d'une couche vectorielle QGIS.
 
 Toute la logique métier est isolée ici. Aucune dépendance à l'interface
@@ -12,8 +11,9 @@ construction du résumé) restent testables dans un environnement standard.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import datetime
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any
 
 try:  # pragma: no cover - dépend de l'environnement d'exécution
     from qgis.core import (
@@ -43,7 +43,7 @@ SCAN_LIMIT = 200_000
 UNIQUE_MAX = 10_000
 
 # --- Pondérations du score (centralisées, modifiables, testables) --------
-WEIGHTS: Dict[str, int] = {
+WEIGHTS: dict[str, int] = {
     "geometry_validity": 30,
     "non_empty": 20,
     "attribute_completeness": 20,
@@ -58,11 +58,11 @@ def _log(message: str, level: str = "info") -> None:
     if not _HAS_QGIS or QgsMessageLog is None:
         return
     levels = {
-        "info": Qgis.Info,
-        "warning": Qgis.Warning,
-        "critical": Qgis.Critical,
+        "info": Qgis.MessageLevel.Info,
+        "warning": Qgis.MessageLevel.Warning,
+        "critical": Qgis.MessageLevel.Critical,
     }
-    QgsMessageLog.logMessage(message, LOG_TAG, levels.get(level, Qgis.Info))
+    QgsMessageLog.logMessage(message, LOG_TAG, levels.get(level, Qgis.MessageLevel.Info))
 
 
 def _is_null(value: Any) -> bool:
@@ -80,7 +80,7 @@ def _is_null(value: Any) -> bool:
 # =========================================================================
 # Fonction pure : calcul du score (testable sans QGIS)
 # =========================================================================
-def compute_quality_score(metrics: Dict[str, Any]) -> Dict[str, Any]:
+def compute_quality_score(metrics: dict[str, Any]) -> dict[str, Any]:
     """Calcule un score de qualité transparent sur 100.
 
     ``metrics`` ne contient que des types Python primitifs, ce qui rend la
@@ -105,7 +105,7 @@ def compute_quality_score(metrics: Dict[str, Any]) -> Dict[str, Any]:
     crs_valid = bool(metrics.get("crs_valid", False))
     metadata_ok = bool(metrics.get("metadata_ok", False))
 
-    breakdown: List[Dict[str, Any]] = []
+    breakdown: list[dict[str, Any]] = []
 
     def add(category: str, awarded: float, detail: str) -> None:
         maximum = WEIGHTS[category]
@@ -190,7 +190,7 @@ GRADE_THRESHOLDS = (
 )
 
 
-def quality_grade(score: int) -> Dict[str, str]:
+def quality_grade(score: int) -> dict[str, str]:
     """Retourne la classe qualitative d'un score sur 100.
 
     :return: ``{"label": str, "color": str}`` (Excellent / Bon / Moyen / Faible).
@@ -205,13 +205,13 @@ def quality_grade(score: int) -> Dict[str, str]:
 # =========================================================================
 # Fonction pure : résumé texte (testable sans QGIS)
 # =========================================================================
-def build_text_summary(audit: Dict[str, Any]) -> str:
+def build_text_summary(audit: dict[str, Any]) -> str:
     """Construit un résumé texte copiable à partir du dictionnaire d'audit."""
     layer = audit.get("layer", {})
     geom = audit.get("geometry", {})
     score = audit.get("score", 0)
     grade = quality_grade(score)["label"]
-    lines: List[str] = [
+    lines: list[str] = [
         "GeoAudit Express - Résumé",
         f"Couche       : {layer.get('name', '')}",
         f"Fournisseur  : {layer.get('provider', '')}",
@@ -244,8 +244,8 @@ class LayerAuditEngine:
     def audit_layer(
         self,
         layer: Any,
-        progress_callback: Optional[Callable[[int], None]] = None,
-    ) -> Dict[str, Any]:
+        progress_callback: Callable[[int], None] | None = None,
+    ) -> dict[str, Any]:
         """Analyse la couche et retourne un dictionnaire sérialisable.
 
         Aucune écriture n'est effectuée sur la source.
@@ -258,7 +258,7 @@ class LayerAuditEngine:
         if layer is None or not layer.isValid():
             raise ValueError("Couche invalide ou non chargée.")
 
-        warnings: List[str] = []
+        warnings: list[str] = []
         layer_info = self._layer_info(layer)
         has_geometry = layer_info["_has_geometry"]
 
@@ -311,14 +311,14 @@ class LayerAuditEngine:
         return audit
 
     # -- Informations de couche ------------------------------------------
-    def _layer_info(self, layer: Any) -> Dict[str, Any]:
+    def _layer_info(self, layer: Any) -> dict[str, Any]:
         wkb = layer.wkbType()
         geom_type = QgsWkbTypes.geometryType(wkb)
         has_geometry = geom_type != QgsWkbTypes.NullGeometry
         crs = layer.crs()
         feature_count = int(layer.featureCount())
 
-        extent: Dict[str, Any] = {}
+        extent: dict[str, Any] = {}
         if has_geometry and feature_count != 0:
             try:
                 rect = layer.extent()
@@ -380,16 +380,16 @@ class LayerAuditEngine:
         self,
         layer: Any,
         has_geometry: bool,
-        progress_callback: Optional[Callable[[int], None]],
-        warnings: List[str],
-    ) -> Dict[str, Any]:
+        progress_callback: Callable[[int], None] | None,
+        warnings: list[str],
+    ) -> dict[str, Any]:
         field_count = layer.fields().count()
         declared = int(layer.featureCount())
         # Nombre d'entités servant de base à la progression.
         total_for_progress = declared if declared > 0 else self.scan_limit
 
         null_per_field = [0] * field_count
-        unique_per_field: List[Optional[set]] = [set() for _ in range(field_count)]
+        unique_per_field: list[set | None] = [set() for _ in range(field_count)]
         unique_truncated = [False] * field_count
 
         empty_count = 0
@@ -471,10 +471,10 @@ class LayerAuditEngine:
         }
 
     # -- Rapport par champ ------------------------------------------------
-    def _build_fields_report(self, layer: Any, scan: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def _build_fields_report(self, layer: Any, scan: dict[str, Any]) -> list[dict[str, Any]]:
         fields = layer.fields()
         scanned = scan["scanned_count"]
-        report: List[Dict[str, Any]] = []
+        report: list[dict[str, Any]] = []
         for idx in range(fields.count()):
             field = fields.at(idx)
             null_count = scan["null_per_field"][idx]
@@ -499,11 +499,11 @@ class LayerAuditEngine:
     # -- Avertissements ---------------------------------------------------
     def _collect_warnings(
         self,
-        layer_info: Dict[str, Any],
-        geometry: Dict[str, Any],
-        fields: List[Dict[str, Any]],
-        scan: Dict[str, Any],
-        warnings: List[str],
+        layer_info: dict[str, Any],
+        geometry: dict[str, Any],
+        fields: list[dict[str, Any]],
+        scan: dict[str, Any],
+        warnings: list[str],
     ) -> None:
         if layer_info["feature_count"] == 0:
             warnings.append("Couche sans entité.")

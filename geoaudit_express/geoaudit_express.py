@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Intégration QGIS de GeoAudit Express.
 
 Responsabilité limitée au cycle de vie du plugin : ajout de l'action dans
@@ -9,7 +8,6 @@ d'audit ni de rapport ici (voir ``audit_engine`` et ``report_generator``).
 from __future__ import annotations
 
 import os
-from typing import Optional
 
 from qgis.core import Qgis, QgsMessageLog
 from qgis.PyQt.QtCore import Qt
@@ -27,8 +25,8 @@ class GeoAuditExpress:
 
     def __init__(self, iface):
         self.iface = iface
-        self.action: Optional[QAction] = None
-        self.dock: Optional[GeoAuditDockWidget] = None
+        self.action: QAction | None = None
+        self.dock: GeoAuditDockWidget | None = None
         self.menu = "&GeoAudit Express"
 
     # -- Cycle de vie QGIS ------------------------------------------------
@@ -42,7 +40,7 @@ class GeoAuditExpress:
 
         self.iface.addToolBarIcon(self.action)
         self.iface.addPluginToVectorMenu(self.menu, self.action)
-        QgsMessageLog.logMessage("Plugin initialisé.", LOG_TAG, Qgis.Info)
+        QgsMessageLog.logMessage("Plugin initialisé.", LOG_TAG, Qgis.MessageLevel.Info)
 
     def unload(self):
         if self.dock is not None:
@@ -53,7 +51,7 @@ class GeoAuditExpress:
             self.iface.removeToolBarIcon(self.action)
             self.iface.removePluginVectorMenu(self.menu, self.action)
             self.action = None
-        QgsMessageLog.logMessage("Plugin déchargé.", LOG_TAG, Qgis.Info)
+        QgsMessageLog.logMessage("Plugin déchargé.", LOG_TAG, Qgis.MessageLevel.Info)
 
     # -- Panneau ----------------------------------------------------------
     def toggle_dock(self, checked: bool):

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Chargement des ressources Qt de GeoAudit Express.
 
 Le plugin charge son icône directement depuis ``icon.png`` (chemin fichier),

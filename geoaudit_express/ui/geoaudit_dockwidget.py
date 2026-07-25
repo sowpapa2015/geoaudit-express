@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Panneau latéral (QDockWidget) de GeoAudit Express.
 
 Construit l'interface en code (pas de fichier .ui) et orchestre les appels
@@ -11,7 +10,7 @@ from __future__ import annotations
 
 import os
 import tempfile
-from typing import Any, Dict, Optional
+from typing import Any
 
 from qgis.core import (
     Qgis,
@@ -20,9 +19,8 @@ from qgis.core import (
     QgsProject,
     QgsVectorLayer,
 )
-from qgis.PyQt.QtCore import Qt, pyqtSignal
+from qgis.PyQt.QtCore import Qt, QUrl, pyqtSignal
 from qgis.PyQt.QtGui import QDesktopServices
-from qgis.PyQt.QtCore import QUrl
 from qgis.PyQt.QtWidgets import (
     QApplication,
     QComboBox,
@@ -48,7 +46,7 @@ def _plugin_version() -> str:
     """Lit la version depuis metadata.txt (sans dépendance externe)."""
     meta = os.path.join(os.path.dirname(os.path.dirname(__file__)), "metadata.txt")
     try:
-        with open(meta, "r", encoding="utf-8") as handle:
+        with open(meta, encoding="utf-8") as handle:
             for line in handle:
                 if line.strip().startswith("version="):
                     return line.split("=", 1)[1].strip()
@@ -67,7 +65,7 @@ class GeoAuditDockWidget(QDockWidget):
         self.iface = iface
         self.engine = LayerAuditEngine()
         self.version = _plugin_version()
-        self._last_audit: Optional[Dict[str, Any]] = None
+        self._last_audit: dict[str, Any] | None = None
         self.setObjectName("GeoAuditExpressDock")
         self._build_ui()
 
@@ -153,7 +151,7 @@ class GeoAuditDockWidget(QDockWidget):
     def run_audit(self):
         layer = self._selected_layer()
         if layer is None:
-            self._notify("Sélectionnez une couche vectorielle.", Qgis.Warning)
+            self._notify("Sélectionnez une couche vectorielle.", Qgis.MessageLevel.Warning)
             return
 
         self.analyze_btn.setEnabled(False)
@@ -168,12 +166,12 @@ class GeoAuditDockWidget(QDockWidget):
             self.export_btn.setEnabled(True)
             self.copy_btn.setEnabled(True)
             self._notify(
-                f"Audit terminé : score {audit['score']}/100.", Qgis.Success
+                f"Audit terminé : score {audit['score']}/100.", Qgis.MessageLevel.Success
             )
         except Exception as exc:  # présentation propre de l'erreur
-            QgsMessageLog.logMessage(f"Erreur d'audit : {exc}", LOG_TAG, Qgis.Critical)
+            QgsMessageLog.logMessage(f"Erreur d'audit : {exc}", LOG_TAG, Qgis.MessageLevel.Critical)
             self.score_label.setText("Score : erreur")
-            self._notify(f"Échec de l'audit : {exc}", Qgis.Critical)
+            self._notify(f"Échec de l'audit : {exc}", Qgis.MessageLevel.Critical)
         finally:
             QApplication.restoreOverrideCursor()
             self.analyze_btn.setEnabled(True)
@@ -184,20 +182,19 @@ class GeoAuditDockWidget(QDockWidget):
         QApplication.processEvents()
 
     # -- Affichage des résultats -----------------------------------------
-    def _display(self, audit: Dict[str, Any]):
+    def _display(self, audit: dict[str, Any]):
         self.tree.clear()
         score = audit.get("score", 0)
         grade = quality_grade(score)
         self.score_label.setText(f"Score : {score}/100")
         self.score_label.setStyleSheet(
-            "font-size: 22px; font-weight: bold; padding: 6px; color: %s;"
-            % grade["color"]
+            f"font-size: 22px; font-weight: bold; padding: 6px; color: {grade['color']};"
         )
         self.grade_label.setText(grade["label"])
         self.grade_label.setVisible(True)
         self.grade_label.setStyleSheet(
             "font-size: 13px; font-weight: bold; color: #fff; padding: 3px 10px; "
-            "border-radius: 10px; background: %s;" % grade["color"]
+            f"border-radius: 10px; background: {grade['color']};"
         )
 
         layer = audit.get("layer", {})
@@ -257,7 +254,8 @@ class GeoAuditDockWidget(QDockWidget):
     def export_html(self):
         if self._last_audit is None:
             return
-        default_name = "audit_%s.html" % self._last_audit.get("layer", {}).get("name", "couche")
+        layer_name = self._last_audit.get("layer", {}).get("name", "couche")
+        default_name = f"audit_{layer_name}.html"
         default_name = "".join(c if c.isalnum() or c in "._-" else "_" for c in default_name)
         path, _ = QFileDialog.getSaveFileName(
             self, "Exporter le rapport HTML",
@@ -270,21 +268,21 @@ class GeoAuditDockWidget(QDockWidget):
             html = generate_html(self._last_audit, version=self.version)
             with open(path, "w", encoding="utf-8") as handle:
                 handle.write(html)
-            self._notify(f"Rapport exporté : {path}", Qgis.Success)
+            self._notify(f"Rapport exporté : {path}", Qgis.MessageLevel.Success)
             QDesktopServices.openUrl(QUrl.fromLocalFile(path))
         except OSError as exc:
-            QgsMessageLog.logMessage(f"Export impossible : {exc}", LOG_TAG, Qgis.Critical)
-            self._notify(f"Export impossible : {exc}", Qgis.Critical)
+            QgsMessageLog.logMessage(f"Export impossible : {exc}", LOG_TAG, Qgis.MessageLevel.Critical)
+            self._notify(f"Export impossible : {exc}", Qgis.MessageLevel.Critical)
 
     def copy_summary(self):
         if self._last_audit is None:
             return
         summary = build_text_summary(self._last_audit)
         QgsApplication.clipboard().setText(summary)
-        self._notify("Résumé copié dans le presse-papiers.", Qgis.Info)
+        self._notify("Résumé copié dans le presse-papiers.", Qgis.MessageLevel.Info)
 
     # -- Utilitaires ------------------------------------------------------
-    def _notify(self, message: str, level=Qgis.Info):
+    def _notify(self, message: str, level=Qgis.MessageLevel.Info):
         self.iface.messageBar().pushMessage("GeoAudit Express", message, level=level, duration=5)
 
     def closeEvent(self, event):  # noqa: N802 (API Qt)
