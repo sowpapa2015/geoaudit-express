@@ -199,5 +199,91 @@ plugins.qgis.org sans réserve technique connue.
 
 ---
 
+## FINAL PUBLICATION EVIDENCE
+*(Ajout après exécution des GATES publication — 2026-07-25)*
+
+### Environnement Desktop
+**NON VÉRIFIÉ.** La publication a été réalisée depuis un environnement headless.
+Aucune session QGIS Desktop graphique interactive n'a été exécutée.
+
+### Scénarios exécutés (preuves)
+| Scénario | Mode | Résultat |
+|---|---|---|
+| Audit couche mémoire / GeoPackage / Shapefile | Programmatique sous QGIS 3.44.9 | **VALIDÉ** (33 tests + cycle de vie depuis ZIP, lecture seule prouvée) |
+| Installation/activation/audit/export **par clics** en QGIS Desktop | Interactif | **NON VÉRIFIÉ** (headless) |
+| `ruff check .` (0.16.0) + 21 tests purs | Local + CI | **VALIDÉ** |
+| CI GitHub (lint, tests 3.11/3.12, package) | Live | **VALIDÉ — success** |
+
+### Captures officielles
+**NON VÉRIFIÉ.** Non générables en headless (texte non rendu). Liste et procédure
+fournies en PHASE 3. Le README ne contient aucun `<img>` cassé : seuls les SVG
+existants (`banner.svg`, `logo.svg`) sont affichés ; les captures sont référencées
+en texte.
+
+### Publication GitHub (faits)
+| Élément | Valeur |
+|---|---|
+| URL dépôt | https://github.com/sowpapa2015/geoaudit-express (public) |
+| Branche par défaut | `main` |
+| Commit publié (HEAD) | `61d35b4` |
+| Tag | `v1.0.0` (annoté `a557eca` → `61d35b4`), poussé |
+| CI | run `30173987682` — **success** (4 jobs verts) |
+| Licence détectée par GitHub | **MIT** |
+| README distant | présent (8036 o), SVG rendus |
+| Issues | activées |
+
+### Release
+| Élément | Valeur |
+|---|---|
+| URL | https://github.com/sowpapa2015/geoaudit-express/releases/tag/v1.0.0 |
+| Titre | GeoAudit Express v1.0.0 |
+| Corps | RELEASE_NOTES.md (2733 caractères) |
+| Assets | `GeoAuditExpress_v1.0.0.zip` + `.sha256` + `.md5` |
+| **Checksum ZIP publié** | **SHA256 `4d6ce421d04382ca3917ec280da5a7faedbc6a8bcf361ace0a235a1a3c6d18ea`** |
+| Concordance | asset ZIP == ZIP validé sous QGIS == fichier `.sha256` publié (**vérifié après re-téléchargement**) |
+
+### Anomalies restantes
+1. **Validation QGIS Desktop interactive** — NON VÉRIFIÉ (nécessite un opérateur en session graphique).
+2. **5 captures officielles** — NON VÉRIFIÉ (à produire en Desktop, liste PHASE 3).
+3. **QGIS 4 / Qt6** — non validé, **explicitement documenté** (`docs/COMPATIBILITY.md`) ; cible annoncée = QGIS 3.x.
+4. **PostGIS live** — non requis pour v1.0.0 ; masquage `publicSource()` prouvé au niveau contrat ; limitation documentée.
+
+### Check-list de soumission QGIS (GATE 8)
+| Exigence | Statut |
+|---|---|
+| Installation Desktop réelle réussie | **NON VÉRIFIÉ** |
+| Activation réelle réussie | **NON VÉRIFIÉ** |
+| Audits mémoire/GeoPackage/Shapefile réussis | VALIDÉ (programmatique) |
+| Export HTML réel réussi | VALIDÉ (programmatique) / interactif NON VÉRIFIÉ |
+| Captures officielles disponibles | **NON VÉRIFIÉ** |
+| Dépôt GitHub public accessible | VALIDÉ |
+| README correctement rendu | VALIDÉ |
+| CI GitHub réellement verte | VALIDÉ |
+| ZIP de Release == ZIP validé | VALIDÉ (SHA256 concordant) |
+| Aucun secret / placeholder | VALIDÉ |
+| Metadata cohérente | VALIDÉ |
+
+### DÉCISION FINALE
+
+# ⚠ EN ATTENTE DE CORRECTIONS MINEURES
+
+**Justification (preuves uniquement).** La publication GitHub est **complète et
+prouvée** : dépôt public, `main` par défaut, tag `v1.0.0`, **CI live verte**
+(4 jobs), Release avec le **ZIP exactement validé** (SHA256 concordant), licence
+MIT détectée, zéro secret, zéro placeholder dans le paquet. Les critères
+techniques et de publication de la GATE 8 sont **VALIDÉS**.
+
+Le verdict **PRÊT POUR SOUMISSION QGIS** ne peut **pas** être prononcé car la
+GATE 8 l'exige explicitement : **installation Desktop réelle** et **captures
+officielles** — deux éléments **NON VÉRIFIÉS**, non exécutables dans un
+environnement headless. Ce ne sont pas des défauts du plugin mais des
+**validations humaines manquantes**.
+
+**Pour atteindre PRÊT POUR SOUMISSION QGIS** (actions humaines, sans code) :
+exécuter la procédure Desktop (PHASE 2), produire les 5 captures (PHASE 3), les
+intégrer au README, puis basculer les 3 statuts NON VÉRIFIÉ ci-dessus.
+
+---
+
 *Aucune affirmation de ce dossier n'est supposée : chaque VALIDÉ est adossé à une
 commande réellement exécutée ; chaque incertitude est marquée NON VÉRIFIÉ.*
