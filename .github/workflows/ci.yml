@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/ruff-action@v1
         with:
+          version: "0.16.0"
           args: "check ."
 
   test:
@@ -34,7 +35,7 @@ jobs:
       - name: Run pure unit tests
         # Les tests moteur (tests.test_engine) nécessitent QGIS et se `skip`
         # automatiquement ; ils ne sont donc pas exécutés sur les runners standard.
-        run: python -m unittest tests.test_scoring tests.test_report -v
+        run: python -m unittest tests.test_scoring tests.test_report tests.test_security -v
 
   package:
     name: Package plugin ZIP
