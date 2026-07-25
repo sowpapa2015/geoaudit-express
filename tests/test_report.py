@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Tests du générateur de rapport HTML et du résumé (purs, sans QGIS)."""
 
 import json

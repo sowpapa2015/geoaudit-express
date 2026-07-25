@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Tests du calcul de score (fonctions pures, sans QGIS).
 
 Exécutables avec la bibliothèque standard :
