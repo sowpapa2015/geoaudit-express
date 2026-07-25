@@ -1,0 +1,10 @@
+# Dépendances de DÉVELOPPEMENT uniquement.
+#
+# Le plugin n'a AUCUNE dépendance d'exécution hors de celles fournies par
+# QGIS (PyQGIS / PyQt5) et la bibliothèque standard Python.
+#
+# Les tests purs (score, rapport, sérialisation) tournent avec la seule
+# bibliothèque standard :  python -m unittest tests.test_scoring tests.test_report
+# pytest est optionnel (les tests sont compatibles unittest ET pytest).
+
+pytest>=7.0
