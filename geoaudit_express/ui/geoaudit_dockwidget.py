@@ -16,9 +16,9 @@ from typing import Any, Dict, Optional
 from qgis.core import (
     Qgis,
     QgsApplication,
-    QgsMapLayerType,
     QgsMessageLog,
     QgsProject,
+    QgsVectorLayer,
 )
 from qgis.PyQt.QtCore import Qt, pyqtSignal
 from qgis.PyQt.QtGui import QDesktopServices
@@ -38,7 +38,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
-from ..audit_engine import LayerAuditEngine, build_text_summary
+from ..audit_engine import LayerAuditEngine, build_text_summary, quality_grade
 from ..report_generator import generate_html
 
 LOG_TAG = "GeoAudit Express"
@@ -92,9 +92,14 @@ class GeoAuditDockWidget(QDockWidget):
         self.score_label = QLabel("Score : -")
         self.score_label.setAlignment(Qt.AlignCenter)
         self.score_label.setStyleSheet(
-            "font-size: 20px; font-weight: bold; padding: 8px;"
+            "font-size: 22px; font-weight: bold; padding: 6px;"
         )
         layout.addWidget(self.score_label)
+
+        self.grade_label = QLabel("")
+        self.grade_label.setAlignment(Qt.AlignCenter)
+        self.grade_label.setVisible(False)
+        layout.addWidget(self.grade_label)
 
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels(["Élément", "Valeur"])
@@ -127,7 +132,9 @@ class GeoAuditDockWidget(QDockWidget):
         self.layer_combo.blockSignals(True)
         self.layer_combo.clear()
         for layer in QgsProject.instance().mapLayers().values():
-            if layer.type() == QgsMapLayerType.VectorLayer:
+            # isinstance : robuste et stable de QGIS 3.34 à QGIS 4
+            # (évite QgsMapLayerType, déprécié).
+            if isinstance(layer, QgsVectorLayer):
                 self.layer_combo.addItem(layer.name(), layer.id())
         # Restaure la sélection précédente si elle existe encore.
         if current is not None:
@@ -180,10 +187,17 @@ class GeoAuditDockWidget(QDockWidget):
     def _display(self, audit: Dict[str, Any]):
         self.tree.clear()
         score = audit.get("score", 0)
+        grade = quality_grade(score)
         self.score_label.setText(f"Score : {score}/100")
         self.score_label.setStyleSheet(
-            "font-size: 20px; font-weight: bold; padding: 8px; color: %s;"
-            % ("#1a7f37" if score >= 80 else "#b7791f" if score >= 50 else "#c0392b")
+            "font-size: 22px; font-weight: bold; padding: 6px; color: %s;"
+            % grade["color"]
+        )
+        self.grade_label.setText(grade["label"])
+        self.grade_label.setVisible(True)
+        self.grade_label.setStyleSheet(
+            "font-size: 13px; font-weight: bold; color: #fff; padding: 3px 10px; "
+            "border-radius: 10px; background: %s;" % grade["color"]
         )
 
         layer = audit.get("layer", {})

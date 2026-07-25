@@ -13,7 +13,7 @@ construction du résumé) restent testables dans un environnement standard.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional
 
 try:  # pragma: no cover - dépend de l'environnement d'exécution
     from qgis.core import (
@@ -178,12 +178,39 @@ def compute_quality_score(metrics: Dict[str, Any]) -> Dict[str, Any]:
 
 
 # =========================================================================
+# Fonction pure : classification qualitative du score (testable sans QGIS)
+# =========================================================================
+# Seuils de classement, centralisés et modifiables. Chaque entrée :
+# (seuil minimal inclus, libellé, couleur hexadécimale).
+GRADE_THRESHOLDS = (
+    (80, "Excellent", "#1a7f37"),
+    (60, "Bon", "#2f855a"),
+    (40, "Moyen", "#b7791f"),
+    (0, "Faible", "#c0392b"),
+)
+
+
+def quality_grade(score: int) -> Dict[str, str]:
+    """Retourne la classe qualitative d'un score sur 100.
+
+    :return: ``{"label": str, "color": str}`` (Excellent / Bon / Moyen / Faible).
+    """
+    value = max(0, min(100, int(score)))
+    for threshold, label, color in GRADE_THRESHOLDS:
+        if value >= threshold:
+            return {"label": label, "color": color}
+    return {"label": "Faible", "color": "#c0392b"}
+
+
+# =========================================================================
 # Fonction pure : résumé texte (testable sans QGIS)
 # =========================================================================
 def build_text_summary(audit: Dict[str, Any]) -> str:
     """Construit un résumé texte copiable à partir du dictionnaire d'audit."""
     layer = audit.get("layer", {})
     geom = audit.get("geometry", {})
+    score = audit.get("score", 0)
+    grade = quality_grade(score)["label"]
     lines: List[str] = [
         "GeoAudit Express - Résumé",
         f"Couche       : {layer.get('name', '')}",
@@ -191,7 +218,7 @@ def build_text_summary(audit: Dict[str, Any]) -> str:
         f"Type géom.   : {layer.get('geometry_type', '')}",
         f"CRS          : {layer.get('crs', '')}",
         f"Entités      : {layer.get('feature_count', 0)}",
-        f"Score qualité: {audit.get('score', 0)}/100",
+        f"Score qualité: {score}/100 ({grade})",
         "",
         "Géométrie :",
         f"  - vides     : {geom.get('empty_count', 0)}",

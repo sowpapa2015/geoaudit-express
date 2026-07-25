@@ -12,7 +12,11 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from geoaudit_express.audit_engine import WEIGHTS, compute_quality_score  # noqa: E402
+from geoaudit_express.audit_engine import (  # noqa: E402
+    WEIGHTS,
+    compute_quality_score,
+    quality_grade,
+)
 
 
 def _base_metrics(**overrides):
@@ -85,6 +89,24 @@ class TestScoring(unittest.TestCase):
             _base_metrics(feature_count=0, scanned_count=0, total_cells=0)
         )
         self.assertIsInstance(result["score"], int)
+
+
+class TestGrade(unittest.TestCase):
+    def test_grade_labels(self):
+        self.assertEqual(quality_grade(95)["label"], "Excellent")
+        self.assertEqual(quality_grade(80)["label"], "Excellent")
+        self.assertEqual(quality_grade(70)["label"], "Bon")
+        self.assertEqual(quality_grade(45)["label"], "Moyen")
+        self.assertEqual(quality_grade(10)["label"], "Faible")
+
+    def test_grade_returns_color(self):
+        grade = quality_grade(90)
+        self.assertIn("color", grade)
+        self.assertTrue(grade["color"].startswith("#"))
+
+    def test_grade_clamps_out_of_range(self):
+        self.assertEqual(quality_grade(150)["label"], "Excellent")
+        self.assertEqual(quality_grade(-10)["label"], "Faible")
 
 
 if __name__ == "__main__":
