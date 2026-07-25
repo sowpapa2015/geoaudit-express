@@ -7,4 +7,4 @@
 # bibliothèque standard :  python -m unittest tests.test_scoring tests.test_report
 # pytest est optionnel (les tests sont compatibles unittest ET pytest).
 
-pytest>=7.0
+pytest>=9.1.1
