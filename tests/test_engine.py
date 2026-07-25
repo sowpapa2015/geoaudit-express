@@ -1,0 +1,127 @@
+# -*- coding: utf-8 -*-
+"""Tests d'intégration du moteur d'audit.
+
+CES TESTS NÉCESSITENT UN ENVIRONNEMENT QGIS (module ``qgis`` importable).
+Ils sont automatiquement ignorés (``skip``) si QGIS n'est pas disponible.
+
+Exécution recommandée avec le Python de QGIS :
+    "C:\\Program Files\\QGIS 3.44.9\\bin\\python-qgis-ltr.bat" -m unittest tests.test_engine
+"""
+
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+try:
+    from qgis.core import (
+        QgsApplication,
+        QgsFeature,
+        QgsGeometry,
+        QgsVectorLayer,
+    )
+    HAS_QGIS = True
+except ImportError:
+    HAS_QGIS = False
+
+if HAS_QGIS:
+    from geoaudit_express.audit_engine import LayerAuditEngine
+
+_QGS_APP = None
+
+
+def setUpModule():  # noqa: N802
+    global _QGS_APP
+    if HAS_QGIS and QgsApplication.instance() is None:
+        _QGS_APP = QgsApplication([], False)
+        _QGS_APP.initQgis()
+
+
+def tearDownModule():  # noqa: N802
+    global _QGS_APP
+    if _QGS_APP is not None:
+        _QGS_APP.exitQgis()
+        _QGS_APP = None
+
+
+def _make_layer(definition="Point?crs=EPSG:4326&field=id:integer&field=name:string"):
+    return QgsVectorLayer(definition, "test", "memory")
+
+
+def _add(layer, wkt, attrs):
+    feat = QgsFeature(layer.fields())
+    feat.setAttributes(attrs)
+    if wkt is not None:
+        feat.setGeometry(QgsGeometry.fromWkt(wkt))
+    layer.dataProvider().addFeatures([feat])
+
+
+@unittest.skipUnless(HAS_QGIS, "QGIS non disponible dans cet environnement")
+class TestEngine(unittest.TestCase):
+    def setUp(self):
+        self.engine = LayerAuditEngine()
+
+    def test_empty_layer(self):
+        layer = _make_layer()
+        audit = self.engine.audit_layer(layer)
+        self.assertEqual(audit["layer"]["feature_count"], 0)
+        self.assertTrue(any("sans entité" in w for w in audit["warnings"]))
+        self.assertIsInstance(audit["score"], int)
+
+    def test_valid_geometries(self):
+        layer = _make_layer()
+        _add(layer, "POINT(1 1)", [1, "a"])
+        _add(layer, "POINT(2 2)", [2, "b"])
+        audit = self.engine.audit_layer(layer)
+        self.assertEqual(audit["layer"]["feature_count"], 2)
+        self.assertEqual(audit["geometry"]["invalid_count"], 0)
+        self.assertEqual(audit["geometry"]["empty_count"], 0)
+
+    def test_empty_geometry_detected(self):
+        layer = _make_layer()
+        _add(layer, "POINT(1 1)", [1, "a"])
+        _add(layer, None, [2, "b"])  # géométrie absente
+        audit = self.engine.audit_layer(layer)
+        self.assertGreaterEqual(audit["geometry"]["empty_count"], 1)
+
+    def test_invalid_geometry_detected(self):
+        layer = _make_layer("Polygon?crs=EPSG:4326&field=id:integer")
+        _add(layer, "POLYGON((0 0, 1 1, 1 0, 0 1, 0 0))", [1])  # nœud papillon
+        audit = self.engine.audit_layer(layer)
+        self.assertGreaterEqual(audit["geometry"]["invalid_count"], 1)
+
+    def test_field_without_null(self):
+        layer = _make_layer()
+        _add(layer, "POINT(1 1)", [1, "a"])
+        _add(layer, "POINT(2 2)", [2, "b"])
+        audit = self.engine.audit_layer(layer)
+        id_field = next(f for f in audit["fields"] if f["name"] == "id")
+        self.assertEqual(id_field["null_count"], 0)
+        self.assertEqual(id_field["null_pct"], 0.0)
+
+    def test_field_partially_null(self):
+        layer = _make_layer()
+        _add(layer, "POINT(1 1)", [1, "a"])
+        _add(layer, "POINT(2 2)", [2, None])  # name manquant
+        audit = self.engine.audit_layer(layer)
+        name_field = next(f for f in audit["fields"] if f["name"] == "name")
+        self.assertEqual(name_field["null_count"], 1)
+        self.assertAlmostEqual(name_field["null_pct"], 50.0, places=1)
+
+    def test_result_is_json_serializable(self):
+        # Nom de champ accentué : vérifie l'encodage ET la sérialisation.
+        # (Le moteur n'expose jamais les VALEURS attributaires brutes, seulement
+        # des comptages : c'est volontaire — aucune donnée source n'est fuitée.)
+        import json
+        layer = _make_layer("Point?crs=EPSG:4326&field=libellé:string")
+        _add(layer, "POINT(1 1)", ["éàù"])
+        audit = self.engine.audit_layer(layer)
+        payload = json.dumps(audit, ensure_ascii=False)
+        self.assertIn("libellé", payload)
+        # Round-trip complet sans perte.
+        self.assertEqual(json.loads(payload)["score"], audit["score"])
+
+
+if __name__ == "__main__":
+    unittest.main()
