@@ -20,10 +20,15 @@ sur 100 ainsi qu'un rapport HTML hors ligne.
 
 - Filtrage des couches via `isinstance(QgsVectorLayer)` : robuste et compatible
   QGIS 3.34 → 4 (remplace `QgsMapLayerType`, déprécié).
+- Niveaux de message migrés vers la forme scopée `Qgis.MessageLevel.*`.
+- Code modernisé PEP 585/604 ; `ruff check .` passe sans erreur.
+- Couverture de tests étendue : GeoPackage et Shapefile (provider `ogr`),
+  doublons, échantillonnage, troncature des valeurs uniques, lecture seule,
+  et tests de sécurité statiques.
 - Intégration continue (lint `ruff` + tests), `pyproject.toml`, `pre-commit`,
   `.editorconfig`, workflow de release avec checksums.
 - Fichiers communauté complets : Code de conduite, Sécurité, Support, gabarits
-  d'issues/PR, Dependabot.
+  d'issues/PR, Dependabot. Note de compatibilité `docs/COMPATIBILITY.md`.
 
 ## 🐛 Corrections
 
