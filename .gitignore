@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Ressources compilées (générées à la demande)
+geoaudit_express/resources_rc.py
+
+# Rapports d'audit générés
+*.html
+!docs/**/*.html
+
+# Fichiers d'aide temporaires / locaux (ancrés à la racine uniquement,
+# pour ne PAS capturer les __init__.py du package)
+/_*.bat
+/_*.py
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

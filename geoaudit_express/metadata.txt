@@ -1,0 +1,20 @@
+[general]
+name=GeoAudit Express
+qgisMinimumVersion=3.34
+description=Audit rapide de la qualité des couches vectorielles dans QGIS.
+about=GeoAudit Express analyse les géométries, les attributs et les métadonnées d'une couche vectorielle sans modifier les données. L'audit est réalisé en lecture seule et produit un score de qualité sur 100, une liste d'avertissements et un rapport HTML exportable hors ligne. Aucune donnée n'est envoyée sur le réseau, aucune télémétrie.
+version=0.1.0
+author=Papa Mamadou SOW
+email=
+repository=https://github.com/UTILISATEUR/geoaudit-express
+tracker=https://github.com/UTILISATEUR/geoaudit-express/issues
+homepage=https://github.com/UTILISATEUR/geoaudit-express
+category=Vector
+tags=audit,quality,data quality,geometry,vector,validation
+icon=icon.png
+experimental=True
+deprecated=False
+
+; Compatibilité future QGIS 4 : non testée à ce jour. La borne maximale de
+; version n'est volontairement PAS déclarée tant que la compatibilité n'a pas
+; été validée. Ne pas ajouter qgisMaximumVersion=4.x sans test réel.
