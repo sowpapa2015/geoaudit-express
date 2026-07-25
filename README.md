@@ -10,7 +10,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-1.0.0-0e7c86.svg)](CHANGELOG.md)
-[![CI](https://github.com/UTILISATEUR/geoaudit-express/actions/workflows/ci.yml/badge.svg)](https://github.com/UTILISATEUR/geoaudit-express/actions/workflows/ci.yml)
+[![CI](https://github.com/sowpapa2015/geoaudit-express/actions/workflows/ci.yml/badge.svg)](https://github.com/sowpapa2015/geoaudit-express/actions/workflows/ci.yml)
 [![Ruff](https://img.shields.io/badge/lint-ruff-261230.svg)](https://github.com/astral-sh/ruff)
 [![Read-only](https://img.shields.io/badge/donn%C3%A9es-lecture%20seule-1a7f37.svg)](#sécurité)
 
@@ -136,15 +136,16 @@ d'interface** et restent importables et testables **sans QGIS**.
 ## Tests
 
 ```bash
-# Tests purs (score, grade, rapport, sérialisation) — sans QGIS
-python -m unittest tests.test_scoring tests.test_report
+# Tests purs (score, grade, rapport, sérialisation, sécurité) — sans QGIS
+python -m unittest tests.test_scoring tests.test_report tests.test_security
 
-# Tests d'intégration du moteur — nécessitent QGIS
+# Tests d'intégration du moteur (mémoire, GeoPackage, Shapefile) — nécessitent QGIS
 "C:\Program Files\QGIS 3.44.9\bin\python-qgis-ltr.bat" -m unittest tests.test_engine
 ```
 
 Les tests moteur sont automatiquement ignorés (`skip`) si `qgis` n'est pas
 importable. La CI GitHub exécute lint (`ruff`) + tests purs à chaque *push*.
+Statut de compatibilité détaillé : [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
 
 ## Roadmap
 

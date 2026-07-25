@@ -13,10 +13,10 @@ keywords = ["qgis", "audit", "data-quality", "geometry", "vector", "gis"]
 # développement.
 
 [project.urls]
-Homepage = "https://github.com/UTILISATEUR/geoaudit-express"
-Repository = "https://github.com/UTILISATEUR/geoaudit-express"
-Issues = "https://github.com/UTILISATEUR/geoaudit-express/issues"
-Changelog = "https://github.com/UTILISATEUR/geoaudit-express/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/sowpapa2015/geoaudit-express"
+Repository = "https://github.com/sowpapa2015/geoaudit-express"
+Issues = "https://github.com/sowpapa2015/geoaudit-express/issues"
+Changelog = "https://github.com/sowpapa2015/geoaudit-express/blob/main/CHANGELOG.md"
 
 [tool.ruff]
 target-version = "py311"

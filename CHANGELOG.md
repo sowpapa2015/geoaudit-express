@@ -19,18 +19,28 @@ Première version stable, prête pour publication.
   `pyproject.toml`, `pre-commit`, `.editorconfig`.
 - Fichiers communauté : `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`,
   gabarits d'issues et de PR, `dependabot`, `FUNDING`.
-- Tests supplémentaires pour la classification de score.
+- Tests supplémentaires : classification de score, doublons, échantillonnage
+  (`sampled`), troncature `unique_max`, audit **GeoPackage** et **Shapefile**
+  (provider `ogr`), lecture seule (fichier inchangé), tests de sécurité statiques
+  (`test_security.py` : absence d'imports réseau/système, d'exécution dynamique,
+  d'URL en dur ; usage de l'accesseur masquant `publicSource()`).
+- Note de compatibilité `docs/COMPATIBILITY.md`.
 
 ### Modifié
 
 - README de niveau professionnel (bannière, badges, TOC, Quick Start, FAQ, roadmap).
 - Filtrage des couches vectorielles via `isinstance(QgsVectorLayer)` — robuste et
   compatible QGIS 3.34 → 4 (remplace `QgsMapLayerType`, déprécié).
+- Niveaux de message migrés vers la forme scopée `Qgis.MessageLevel.*`
+  (valeurs identiques, plus pérenne pour QGIS 4).
+- Code modernisé PEP 585/604 (annotations `dict`/`list`/`X | None`) — `ruff check`
+  passe sans erreur ; métadonnées d'URL et email auteur renseignés.
 - Passage en `experimental=False`.
 
 ### Corrigé / nettoyé
 
-- Suppression d'un import inutilisé (`Tuple`).
+- Suppression d'un import inutilisé (`Tuple`) et des en-têtes de codage superflus.
+- Suppression de tous les placeholders d'URL de dépôt et de l'email auteur vide.
 
 ### Inchangé (garantie de non-régression)
 
@@ -61,5 +71,5 @@ Première version stable, prête pour publication.
 - Aucun accès réseau, aucune télémétrie, aucune écriture sur les données source.
 - Identifiants de connexion masqués via `publicSource()`.
 
-[1.0.0]: https://github.com/UTILISATEUR/geoaudit-express/releases/tag/v1.0.0
-[0.1.0]: https://github.com/UTILISATEUR/geoaudit-express/releases/tag/v0.1.0
+[1.0.0]: https://github.com/sowpapa2015/geoaudit-express/releases/tag/v1.0.0
+[0.1.0]: https://github.com/sowpapa2015/geoaudit-express/releases/tag/v0.1.0
