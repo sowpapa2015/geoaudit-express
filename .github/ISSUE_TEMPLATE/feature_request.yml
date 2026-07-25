@@ -1,0 +1,34 @@
+name: "💡 Demande de fonctionnalité"
+description: Proposer une amélioration (dans le périmètre « diagnostic lecture seule »)
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Rappel : le périmètre est volontairement resserré (diagnostic en lecture
+        seule). Les demandes de correction automatique, réseau, base de données
+        ou IA sont hors périmètre.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problème à résoudre
+      description: Quel besoin concret la fonctionnalité couvre-t-elle ?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Solution proposée
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives envisagées
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Conformité au périmètre
+      options:
+        - label: Ma demande respecte le périmètre « diagnostic en lecture seule ».
+          required: true

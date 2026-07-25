@@ -24,3 +24,8 @@ geoaudit_express/resources_rc.py
 *.swp
 .DS_Store
 Thumbs.db
+
+# Paquets de release / checksums
+*.zip
+*.sha256
+*.md5

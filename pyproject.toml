@@ -1,0 +1,39 @@
+[project]
+name = "geoaudit-express"
+version = "1.0.0"
+description = "Audit rapide de la qualité des couches vectorielles dans QGIS."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Papa Mamadou SOW" }]
+keywords = ["qgis", "audit", "data-quality", "geometry", "vector", "gis"]
+
+# Le plugin n'a aucune dépendance d'exécution hors de PyQGIS / PyQt (fournis
+# par QGIS) et de la bibliothèque standard. Voir requirements-dev.txt pour le
+# développement.
+
+[project.urls]
+Homepage = "https://github.com/UTILISATEUR/geoaudit-express"
+Repository = "https://github.com/UTILISATEUR/geoaudit-express"
+Issues = "https://github.com/UTILISATEUR/geoaudit-express/issues"
+Changelog = "https://github.com/UTILISATEUR/geoaudit-express/blob/main/CHANGELOG.md"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = ["docs", "*.qrc"]
+
+[tool.ruff.lint]
+# E/W pycodestyle, F pyflakes, I isort, UP pyupgrade, B bugbear.
+select = ["E", "W", "F", "I", "UP", "B"]
+# E501 : les gabarits HTML/CSS embarqués contiennent de longues lignes.
+# E402 : les tests insèrent sys.path avant les imports (documenté par noqa).
+ignore = ["E501", "E402"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+# Les tests moteur se `skip` seuls si QGIS est absent.

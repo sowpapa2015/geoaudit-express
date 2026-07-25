@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & attach plugin ZIP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build versioned ZIP + checksums
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          ZIP="GeoAuditExpress_v${VERSION}.zip"
+          python - "$ZIP" <<'PY'
+          import os, sys, zipfile
+          out = sys.argv[1]
+          with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+              for d, dirs, files in os.walk("geoaudit_express"):
+                  dirs[:] = [x for x in dirs if x != "__pycache__"]
+                  for f in files:
+                      if f.endswith(".pyc"):
+                          continue
+                      z.write(os.path.join(d, f))
+          print("built", out)
+          PY
+          sha256sum "$ZIP" > "$ZIP.sha256"
+          md5sum "$ZIP" > "$ZIP.md5"
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: RELEASE_NOTES.md
+          files: |
+            GeoAuditExpress_v*.zip
+            GeoAuditExpress_v*.zip.sha256
+            GeoAuditExpress_v*.zip.md5

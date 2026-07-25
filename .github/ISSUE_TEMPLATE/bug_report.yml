@@ -1,0 +1,50 @@
+name: "🐛 Rapport de bug"
+description: Signaler un dysfonctionnement de GeoAudit Express
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Merci de votre rapport. Renseignez les champs pour accélérer le diagnostic."
+  - type: input
+    id: qgis-version
+    attributes:
+      label: Version de QGIS
+      placeholder: "ex. 3.44.9 LTR"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Système d'exploitation
+      placeholder: "ex. Windows 11 / Ubuntu 24.04"
+    validations:
+      required: true
+  - type: input
+    id: layer-type
+    attributes:
+      label: Type de couche / fournisseur
+      placeholder: "ex. GeoPackage (ogr), PostGIS, mémoire..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes de reproduction
+      placeholder: |
+        1. Charger la couche ...
+        2. Ouvrir le panneau ...
+        3. Cliquer Analyser ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportement attendu
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Message d'erreur / journal
+      description: "Onglet Journal → GeoAudit Express (copiez le texte, pas de capture)."
+      render: shell
